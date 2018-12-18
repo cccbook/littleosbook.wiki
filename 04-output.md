@@ -1,10 +1,10 @@
-# 輸出 (Output)
+# 输出 (Output)
 
 This chapter will present how to display text on the console as well as writing data to the serial port. Furthermore, we will create our first _driver_, that is, code that acts as a layer between the kernel and the hardware, providing a higher abstraction than communicating directly with the hardware.  The first part of this chapter is about creating a driver for the _framebuffer_ [@wiki:fb] to be able to display text on the console. The second part shows how to create a driver for the serial port. Bochs can store output from the serial port in a file, effectively creating a logging mechanism for the operating system.
 
-本章將介紹如何在控制台上顯示文本以及如何將數據寫入串行端口。此外，我們將創建第一個_Driver_，即充當內核和硬件之間的層的代碼，提供比直接與硬件通信更高的抽像。本章的第一部分是為_frame Buffer_[@wiki：fb]創建一個能夠在控制台上顯示文本的驅動程序。第二部分介紹了如何為串行端口創建驅動程序。Bochs可以將串行端口的輸出存儲在文件中，從而有效地為操作系統創建日志記錄機制。
+本章将介绍如何在控制台上显示文本以及如何将数据写入串行端口。此外，我们将创建第一个_Driver_，即充当内核和硬件之间的层的代码，提供比直接与硬件通信更高的抽像。本章的第一部分是为_frame Buffer_[@wiki：fb]创建一个能够在控制台上显示文本的驱动程序。第二部分介绍了如何为串行端口创建驱动程序。Bochs可以将串行端口的输出存储在文件中，从而有效地为操作系统创建日志记录机制。
 
-## 與硬件交互 (Interacting with the Hardware)
+## 与硬件交互 (Interacting with the Hardware)
 
 There are usually two different ways to interact with the hardware, _memory-mapped I/O_ and _I/O ports_.
 
@@ -14,32 +14,32 @@ on [the framebuffer](#the-framebuffer) for more details).
 If the hardware uses I/O ports then the assembly code instructions `out` and `in` must be used to communicate with the hardware. The instruction `out` takes two parameters: the address of the I/O port and the data to send. The instruction `in` takes a single parameter, the address of the I/O port, and returns data from the hardware. One can think of I/O ports as communicating with hardware
 the same way as you communicate with a server using sockets. The cursor (the blinking rectangle) of the framebuffer is one example of hardware controlled via I/O ports on a PC.
 
-通常有兩種不同的方式與硬件交互：_內存映射I/O_和_I/O端口_。
+通常有两种不同的方式与硬件交互：_内存映射I/O_和_I/O端口_。
 
-如果硬件使用內存映射I/O，則可以寫入特定的內存地址，並且硬件將使用新數據進行更新。其中一個示例是幀緩衝區，稍後將對其進行更詳細的討論。例如，如果您將值“0x410F”寫入地址“0x000B8000`”，您將在黑色背景上看到白色字母A(請參見。
-在[幀緩衝區](#the-frame Buffer)上，了解更多詳細信息。
+如果硬件使用内存映射I/O，则可以写入特定的内存地址，并且硬件将使用新数据进行更新。其中一个示例是帧缓冲区，稍后将对其进行更详细的讨论。例如，如果您将值“0x410F”写入地址“0x000B8000`”，您将在黑色背景上看到白色字母A(请参见。
+在[帧缓冲区](#the-frame Buffer)上，了解更多详细信息。
 
-如果硬件使用I/O端口，則必須使用程序集代碼指令“out”和“in”與硬件通信。指令`out`有兩個參數：I/O端口的地址和要發送的數據。指令`in`只有一個參數，即I/O端口的地址，並從硬件返回數據。人們可以把I/O端口看作是與硬件通信。
-與使用套接字與服務器通信的方式相同。幀緩衝區的光標(閃爍的矩形)是通過PC上的I/O端口進行控制的硬件示例之一。
+如果硬件使用I/O端口，则必须使用程序集代码指令“out”和“in”与硬件通信。指令`out`有两个参数：I/O端口的地址和要发送的数据。指令`in`只有一个参数，即I/O端口的地址，并从硬件返回数据。人们可以把I/O端口看作是与硬件通信。
+与使用套接字与服务器通信的方式相同。帧缓冲区的光标(闪烁的矩形)是通过PC上的I/O端口进行控制的硬件示例之一。
 
-## 幀緩衝區 (The Framebuffer)
+## 帧缓冲区 (The Framebuffer)
 
 The framebuffer is a hardware device that is capable of displaying a buffer of memory on the screen [@wiki:fb]. The framebuffer has 80 columns and 25 rows, and the row and column indices start at 0 (so rows are labelled 0 - 24).
 
-幀緩衝區是一種硬件設備，能夠在屏幕上顯示內存緩衝區[@wiki：fb]。幀緩衝區有80列和25行，行和列索引從0開始(因此行標記為0-24)。
+帧缓冲区是一种硬件设备，能够在屏幕上显示内存缓冲区[@wiki：fb]。帧缓冲区有80列和25行，行和列索引从0开始(因此行标记为0-24)。
 
-### 編寫文本 (Writing Text)
+### 编写文本 (Writing Text)
 
 Writing text to the console via the framebuffer is done with memory-mapped I/O. The starting address of the memory-mapped I/O for the framebuffer is `0x000B8000` [@wiki:vga-compat]. The memory is divided into 16 bit cells, where the 16 bits determine both the character, the foreground color and the background color. The highest eight bits is the ASCII [@wiki:ascii] value of the character, bit 7 - 4 the background and bit 3 - 0 the foreground, as can be seen in the following figure:
 
-通過幀緩衝區向控制台寫入文本是通過內存映射I/O完成的。幀緩衝區的內存映射I/O的起始地址是`0x000B8000`[@wiki：vga-compat]。存儲器被分成16位單元，其中16位決定字符、前景色和背景色。最高八位是字符的ASCII[@wiki：ASCII]值，第7-4位為背景，第3-0位為前景，如下圖所示：
+通过帧缓冲区向控制台写入文本是通过内存映射I/O完成的。帧缓冲区的内存映射I/O的起始地址是`0x000B8000`[@wiki：vga-compat]。存储器被分成16位单元，其中16位决定字符、前景色和背景色。最高八位是字符的ASCII[@wiki：ASCII]值，第7-4位为背景，第3-0位为前景，如下图所示：
 
     Bit:     | 15 14 13 12 11 10 9 8 | 7 6 5 4 | 3 2 1 0 |
     Content: | ASCII                 | FG      | BG      |
 
 The available colors are shown in the following table:
 
-下表顯示了可用的顏色：
+下表显示了可用的颜色：
 
  Color Value       Color Value         Color Value          Color Value
 ------ ------ ---------- ------- ----------- ------ ------------- ------
@@ -50,7 +50,7 @@ The available colors are shown in the following table:
 
 The first cell corresponds to row zero, column zero on the console.  Using an ASCII table, one can see that A corresponds to 65 or `0x41`. Therefore, to write the character A with a green foreground (2) and dark grey background (8) at place (0,0), the following assembly code instruction is used:
 
-第一個單元格對應於控制台上的第0行，即第0列。使用ASCII表，可以看到A對應於65或`0x41‘。因此，要使用綠色前景(2)和深灰色背景(8)在適當位置(0，0)寫入字符A，請使用以下彙編代碼指令：
+第一个单元格对应于控制台上的第0行，即第0列。使用ASCII表，可以看到A对应于65或`0x41‘。因此，要使用绿色前景(2)和深灰色背景(8)在适当位置(0，0)写入字符A，请使用以下彙编代码指令：
 
 ~~~ {.nasm}
     mov [0x000B8000], 0x4128
@@ -58,7 +58,7 @@ The first cell corresponds to row zero, column zero on the console.  Using an AS
 
 The second cell then corresponds to row zero, column one and its address is therefore:
 
-然後，第二個單元格對應於行0，列1，因此它的地址是：
+然后，第二个单元格对应于行0，列1，因此它的地址是：
 
 ~~~
     0x000B8000 + 16 = 0x000B8010
@@ -66,7 +66,7 @@ The second cell then corresponds to row zero, column one and its address is ther
 
 Writing to the framebuffer can also be done in C by treating the address `0x000B8000` as a char pointer, `char *fb = (char *) 0x000B8000`. Then, writing A at place (0,0) with green foreground and dark grey background becomes:
 
-通過將地址`0x000B8000`作為字符指針`char*fb=(char*)0x000B8000`，也可以在C中寫入幀緩衝區。然後，在前景為綠色、背景為深灰色的位置(0，0)書寫A成為：
+通过将地址`0x000B8000`作为字符指针`char*fb=(char*)0x000B8000`，也可以在C中写入帧缓冲区。然后，在前景为绿色、背景为深灰色的位置(0，0)书写A成为：
 
 ~~~ {.nasm}
     fb[0] = 'A';
@@ -75,7 +75,7 @@ Writing to the framebuffer can also be done in C by treating the address `0x000B
 
 The following code shows how this can be wrapped into a function:
 
-下面的代碼顯示如何將其包裝到函數中：
+下面的代码显示如何将其包装到函数中：
 
 ~~~ {.c}
     /** fb_write_cell:
@@ -96,7 +96,7 @@ The following code shows how this can be wrapped into a function:
 
 The function can then be used as follows:
 
-然後，可以按以下方式使用該函數：
+然后，可以按以下方式使用该函数：
 
 ~~~ {.c}
     #define FB_GREEN     2
@@ -105,17 +105,17 @@ The function can then be used as follows:
     fb_write_cell(0, 'A', FB_GREEN, FB_DARK_GREY);
 ~~~
 
-### 移動光標 (Moving the Cursor)
+### 移动光标 (Moving the Cursor)
 
 Moving the cursor of the framebuffer is done via two different I/O ports. The cursor's position is determined with a 16 bits integer: 0 means row zero, column zero; 1 means row zero, column one; 80 means row one, column zero and so on.  Since the position is 16 bits large, and the `out` assembly code instruction argument is 8 bits, the position must be sent in two turns, first 8 bits then
 the next 8 bits. The framebuffer has two I/O ports, one for accepting the data, and one for describing the data being received. Port `0x3D4` [@osdev:vga] is the port that describes the data and port `0x3D5` [@osdev:vga] is for the data itself.
 
 To set the cursor at row one, column zero (position `80 = 0x0050`), one would use the following assembly code instructions:
 
-通過兩個不同的I/O端口移動幀緩衝區的光標。游標的位置由16位整數確定：0表示行0，列0；1表示行0，列1；80表示行1，列0，依此類推。由於位置是16位大，而“out”彙編碼指令參數是8位，所以位置必須以兩個回合發送，然後是前8位。
-接下來的8位。幀緩衝區有兩個I/O端口，一個用於接收數據，另一個用於描述正在接收的數據。端口`0x3D4`[@osdev：vga]是描述數據的端口，端口`0x3D5`[@osdev：vga]用於數據本身。
+通过两个不同的I/O端口移动帧缓冲区的光标。游标的位置由16位整数确定：0表示行0，列0；1表示行0，列1；80表示行1，列0，依此类推。由于位置是16位大，而“out”彙编码指令参数是8位，所以位置必须以两个回合发送，然后是前8位。
+接下来的8位。帧缓冲区有两个I/O端口，一个用于接收数据，另一个用于描述正在接收的数据。端口`0x3D4`[@osdev：vga]是描述数据的端口，端口`0x3D5`[@osdev：vga]用于数据本身。
 
-若要將光標設置在第一行零列(位置“80=0x0050”)，可以使用以下程序集代碼說明：
+若要将光标设置在第一行零列(位置“80=0x0050”)，可以使用以下程序集代码说明：
 
 ~~~ {.nasm}
     out 0x3D4, 14      ; 14 tells the framebuffer to expect the highest 8 bits of the position
@@ -126,7 +126,7 @@ To set the cursor at row one, column zero (position `80 = 0x0050`), one would us
 
 The `out` assembly code instruction can't be executed directly in C. Therefore it is a good idea to wrap `out` in a function in assembly code which can be accessed from C via the cdecl calling standard [@wiki:ccall]:
 
-“out`彙編代碼指令不能在C中直接執行，因此最好將`out‘封裝在彙編代碼中，該函數可以通過cdecl調用標准[@wiki：call]從C進行訪問：
+“out`彙编代码指令不能在C中直接执行，因此最好将`out‘封装在彙编代码中，该函数可以通过cdecl调用标准[@wiki：call]从C进行访问：
 
 ~~~ {.nasm}
     global outb             ; make the label outb visible outside this file
@@ -144,7 +144,7 @@ The `out` assembly code instruction can't be executed directly in C. Therefore i
 
 By storing this function in a file called `io.s` and also creating a header `io.h`, the `out` assembly code instruction can be conveniently accessed from C:
 
-通過將此函數存儲在名為“io.s”的文件中並創建標題“ioAccess”，可以從C方便地訪問“out”彙編代碼指令：
+通过将此函数存储在名为“io.s”的文件中并创建标题“ioAccess”，可以从C方便地访问“out”彙编代码指令：
 
 ~~~ {.c}
     #ifndef INCLUDE_IO_H
@@ -163,7 +163,7 @@ By storing this function in a file called `io.s` and also creating a header `io.
 
 Moving the cursor can now be wrapped in a C function:
 
-現在可以將光標移動到C函數中：
+现在可以将光标移动到C函数中：
 
 ~~~ {.c}
     #include "io.h"
@@ -190,11 +190,11 @@ Moving the cursor can now be wrapped in a C function:
     }
 ~~~
 
-### 驅動程序 (The Driver)
+### 驱动程序 (The Driver)
 
 The driver should provide an interface that the rest of the code in the OS will use for interacting with the framebuffer.  There is no right or wrong in what functionality the interface should provide, but a suggestion is to have a `write` function with the following declaration:
 
-驅動程序應提供一個界面，操作系統中的其余代碼將用於與幀緩衝區交互。接口應該提供的功能沒有對錯，但建議有一個帶有以下聲明的“write”函數：
+驱动程序应提供一个界面，操作系统中的其余代码将用于与帧缓冲区交互。接口应该提供的功能没有对错，但建议有一个带有以下声明的“write”函数：
 
 ~~~ {.c}
     int write(char *buf, unsigned int len);
@@ -202,12 +202,12 @@ The driver should provide an interface that the rest of the code in the OS will 
 
 The `write` function writes the contents of the buffer `buf` of length `len` to the screen. The `write` function should automatically advance the cursor after a character has been written and scroll the screen if necessary.
 
-“write”函數將長度為“len”的緩衝區“buf”的內容寫入屏幕。在寫入字符後，“write”函數應自動向前移動光標，並在必要時滾動屏幕。
+“write”函数将长度为“len”的缓冲区“buf”的内容写入屏幕。在写入字符后，“write”函数应自动向前移动光标，并在必要时滚动屏幕。
 
 ## 串行端口 (The Serial Ports)
 The serial port [@wiki:serial] is an interface for communicating between hardware devices and although it is available on almost all motherboards, it is seldom exposed to the user in the form of a DE-9 connector nowadays. The serial port is easy to use, and, more importantly, it can be used as a logging utility in Bochs. If a computer has support for a serial port, then it usually has support for multiple serial ports, but we will only make use of one of the ports. This is because we will only use the serial ports for logging. Furthermore, we will only use the serial ports for output, not input. The serial ports are completely controlled via I/O ports.
 
-串行端口[@wiki：Serial]是用於在硬件設備之間進行通信的接口，盡管它幾乎可以在所有主板上使用，但現在很少以DE-9連接器的形式向用戶公開。串行端口易於使用，更重要的是，它可以用作Bochs中的日志記錄實用程序。如果一台計算機支持一個串行端口，那麼它通常支持多個串行端口，但我們只使用其中一個端口。這是因為我們將只使用串行端口進行日志記錄。此外，我們將只使用串行端口的輸出，而不是輸入。串行端口完全通過I/O端口進行控制。
+串行端口[@wiki：Serial]是用于在硬件设备之间进行通信的接口，尽管它几乎可以在所有主板上使用，但现在很少以DE-9连接器的形式向用户公开。串行端口易于使用，更重要的是，它可以用作Bochs中的日志记录实用程序。如果一台计算机支持一个串行端口，那麽它通常支持多个串行端口，但我们只使用其中一个端口。这是因为我们将只使用串行端口进行日志记录。此外，我们将只使用串行端口的输出，而不是输入。串行端口完全通过I/O端口进行控制。
 
 ### 配置串行端口 (Configuring the Serial Port)
 The first data that need to be sent to the serial port is configuration data. In order for two hardware devices to be able to talk to each other they must agree upon a couple of things. These things include:
@@ -216,13 +216,13 @@ The first data that need to be sent to the serial port is configuration data. In
 - If any error checking should be used for the data (parity bit, stop bits)
 - The number of bits that represent a unit of data (data bits)
 
-需要發送到串行端口的第一個數據是配置數據。為了使兩個硬件設備能夠相互通信，它們必須在幾件事情上達成一致。這些事項包括：
+需要发送到串行端口的第一个数据是配置数据。为了使两个硬件设备能够相互通信，它们必须在几件事情上达成一致。这些事项包括：
 
-- 用於發送數據的速度(比特率或波特率)。
-- 如果對數據使用任何錯誤檢查(奇偶校驗位、停止位)。
-- 代表一個數據單元的位數(數據位)
+- 用于发送数据的速度(比特率或波特率)。
+- 如果对数据使用任何错误检查(奇偶校验位、停止位)。
+- 代表一个数据单元的位数(数据位)
 
-### 配置線路 (Configuring the Line)
+### 配置线路 (Configuring the Line)
 
 Configuring the line means to configure how data is being sent over the line. The serial port has an I/O port, the _line command port_, that is used for configuration.
 
@@ -230,11 +230,11 @@ First the speed for sending data will be set. The serial port has an internal cl
 
 The divisor is a 16 bit number but we can only send 8 bits at a time.  We must therefore send an instruction telling the serial port to first expect the highest 8 bits, then the lowest 8 bits. This is done by sending `0x80` to the line command port. An example is shown below:
 
-配置線路意味著配置通過線路發送數據的方式。串行端口有一個用於配置的I/O端口，即_line命令端口_。
+配置线路意味着配置通过线路发送数据的方式。串行端口有一个用于配置的I/O端口，即_line命令端口_。
 
-首先，將設置發送數據的速度。串行端口的內部時鐘頻率為115200 Hz。設置速度意味著向串行端口發送一個除數，例如，發送2會導致速度為 `115200/2=57600` Hz。
+首先，将设置发送数据的速度。串行端口的内部时钟频率为115200 Hz。设置速度意味着向串行端口发送一个除数，例如，发送2会导致速度为 `115200/2=57600` Hz。
 
-除數是一個16位的數字，但我們一次只能發送8位。因此，我們必須發送一條指令，告訴串行端口首先期望最高的8位，然後才是最低的8位。這是通過將 `0x80`發送到LINE命令端口來完成的。示例如下：
+除数是一个16位的数字，但我们一次只能发送8位。因此，我们必须发送一条指令，告诉串行端口首先期望最高的8位，然后才是最低的8位。这是通过将 `0x80`发送到LINE命令端口来完成的。示例如下：
 
 ~~~ {.c}
     #include "io.h" /* io.h is implement in the section "Moving the cursor" */
@@ -283,14 +283,14 @@ The divisor is a 16 bit number but we can only send 8 bits at a time.  We must t
 
 The way that data should be sent must be configured. This is also done via the line command port by sending a byte. The layout of the 8 bits looks like the following:
 
-必須配置發送數據的方式。這也是通過行命令端口發送一個字節來完成的。8位的布局如下所示：
+必须配置发送数据的方式。这也是通过行命令端口发送一个字节来完成的。8位的布局如下所示：
 
     Bit:     | 7 | 6 | 5 4 3 | 2 | 1 0 |
     Content: | d | b | prty  | s | dl  |
 
 A description for each name can be found in the table below (and in [@osdev:serial]):
 
-每個名稱的說明可在下表(和[@osdev：Serial])中找到：
+每个名称的说明可在下表(和[@osdev：Serial])中找到：
 
  Name Description
 ----- ------------
@@ -302,7 +302,7 @@ A description for each name can be found in the table below (and in [@osdev:seri
 
 We will use the mostly standard value `0x03` [@osdev:serial], meaning a length of 8 bits, no parity bit, one stop bit and break control disabled. This is sent to the line command port, as seen in the following example:
 
-我們將使用大部分標准值`0x03`[@osdev：Serial]，表示長度為8位、無奇偶校驗位、一個停止位和禁用了中斷控制。這將發送到line命令端口，如以下示例所示：
+我们将使用大部分标准值`0x03`[@osdev：Serial]，表示长度为8位、无奇偶校验位、一个停止位和禁用了中断控制。这将发送到line命令端口，如以下示例所示：
 
 ~~~ {.c}
     /** serial_configure_line:
@@ -324,19 +324,19 @@ We will use the mostly standard value `0x03` [@osdev:serial], meaning a length o
 
 The article on OSDev [@osdev:serial] has a more in-depth explanation of the values.
 
-關於OSDev[@osdev：Serial]的文章對這些值進行了更深入的解釋。
+关于OSDev[@osdev：Serial]的文章对这些值进行了更深入的解释。
 
-### 配置緩衝區 (Configuring the Buffers)
+### 配置缓冲区 (Configuring the Buffers)
 When data is transmitted via the serial port it is placed in buffers, both when receiving and sending data. This way, if you send data to the serial port faster than it can send it over the wire, it will be buffered. However, if you send too much data too fast the buffer will be full and data will be lost. In other words, the buffers are FIFO queues. The FIFO queue configuration byte looks like the following figure:
 
-當數據通過串行端口傳輸時，無論是在接收還是發送數據時，它都被放在緩衝區中。這樣，如果您將數據發送到串行端口的速度快於串行端口通過線路發送數據的速度，則數據將被緩衝。但是，如果發送太多的數據太快，緩衝區將被填滿，數據將丟失。換句話說，緩衝區是FIFO隊列。FIFO隊列配置字節如下圖所示
+当数据通过串行端口传输时，无论是在接收还是发送数据时，它都被放在缓冲区中。这样，如果您将数据发送到串行端口的速度快于串行端口通过线路发送数据的速度，则数据将被缓冲。但是，如果发送太多的数据太快，缓冲区将被填满，数据将丢失。换句话说，缓冲区是FIFO队列。FIFO队列配置字节如下图所示
 
     Bit:     | 7 6 | 5  | 4 | 3   | 2   | 1   | 0 |
     Content: | lvl | bs | r | dma | clt | clr | e |
 
 A description for each name can be found in the table below:
 
-下表列出了每個名稱的說明：
+下表列出了每个名称的说明：
 
  Name Description
 ----- ------------
@@ -358,29 +358,29 @@ We use the value `0xC7 = 11000111` that:
 
 The WikiBook on serial programming [@wikibook:serial] explains the values in more depth.
 
-我們使用值“0xC7=11000111”，即：
+我们使用值“0xC7=11000111”，即：
 
--啟用FIFO。
--清除接收和傳輸FIFO隊列。
--使用14個字節作為隊列大小。
+-启用FIFO。
+-清除接收和传输FIFO队列。
+-使用14个字节作为队列大小。
 
-有關串行編程的維基百科全書[@wikibook：Serial]更深入地解釋了這些值。
+有关串行编程的维基百科全书[@wikibook：Serial]更深入地解释了这些值。
 
-### 配置調制解調器 (Configuring the Modem)
+### 配置调制解调器 (Configuring the Modem)
 The modem control register is used for very simple hardware flow control via the Ready To Transmit (RTS) and Data Terminal Ready (DTR) pins. When configuring the serial port we want RTS and DTR to be 1, which means that we are ready to send data.
 
 The modem configuration byte is shown in the following figure:
 
-調制解調器控制寄存器通過就緒傳輸(RTS)和數據終端就緒(DTR)引腳用於非常簡單的硬件流控制。在配置串行端口時，我們希望RTS和DTR為1，這意味著我們已准備好發送數據。
+调制解调器控制寄存器通过就绪传输(RTS)和数据终端就绪(DTR)引脚用于非常简单的硬件流控制。在配置串行端口时，我们希望RTS和DTR为1，这意味着我们已准备好发送数据。
 
-調制解調器配置字節如下圖所示：
+调制解调器配置字节如下图所示：
 
     Bit:     | 7 | 6 | 5  | 4  | 3   | 2   | 1   | 0   |
     Content: | r | r | af | lb | ao2 | ao1 | rts | dtr |
 
 A description for each name can be found in the table below:
 
-下表列出了每個名稱的說明：
+下表列出了每个名称的说明：
 
  Name Description
 ----- ------------
@@ -394,17 +394,17 @@ A description for each name can be found in the table below:
 
 We don't need to enable interrupts, because we won't handle any received data. Therefore we use the configuration value `0x03 = 00000011` (RTS = 1 and DTS = 1).
 
-我們不需要啟用中斷，因為我們不會處理任何接收到的數據。因此，我們使用配置值‘0x03=00000011`(RTS=1和DTS=1)。
+我们不需要启用中断，因为我们不会处理任何接收到的数据。因此，我们使用配置值‘0x03=00000011`(RTS=1和DTS=1)。
 
-### 將數據寫入串行端口 (Writing Data to the Serial Port)
+### 将数据写入串行端口 (Writing Data to the Serial Port)
 
 Writing data to the serial port is done via the data I/O port. However, before writing, the transmit FIFO queue has to be empty (all previous writes must have finished). The transmit FIFO queue is empty if bit 5 of the line status I/O port is equal to one.
 
 Reading the contents of an I/O port is done via the `in` assembly code instruction. There is no way to use the `in` assembly code instruction from C, therefore it has to be wrapped (the same way as the `out` assembly code instruction):
 
-通過數據I/O端口將數據寫入串行端口。但是，在寫入之前，傳輸FIFO隊列必須為空(以前的所有寫入都必須已完成)。如果線路狀態I/O端口的位5等於1，則傳輸FIFO隊列為空。
+通过数据I/O端口将数据写入串行端口。但是，在写入之前，传输FIFO队列必须为空(以前的所有写入都必须已完成)。如果线路状态I/O端口的位5等于1，则传输FIFO队列为空。
 
-讀取I/O端口的內容是通過`in`彙編代碼指令完成的。無法使用來自C的`in‘彙編代碼指令，因此必須對其進行包裝(與`out`彙編代碼指令相同)：
+读取I/O端口的内容是通过`in`彙编代码指令完成的。无法使用来自C的`in‘彙编代码指令，因此必须对其进行包装(与`out`彙编代码指令相同)：
 
 ~~~ {.nasm}
     global inb
@@ -432,7 +432,7 @@ Reading the contents of an I/O port is done via the `in` assembly code instructi
 
 Checking if the transmit FIFO is empty can then be done from C:
 
-然後，可以從C進行傳輸FIFO是否為空的檢查：
+然后，可以从C进行传输FIFO是否为空的检查：
 
 ~~~ {.c}
     #include "io.h"
@@ -454,12 +454,12 @@ Checking if the transmit FIFO is empty can then be done from C:
 
 Writing to a serial port means spinning as long as the transmit FIFO queue isn't empty, and then writing the data to the data I/O port.
 
-寫入串行端口意味著，只要傳輸FIFO隊列不為空，就會旋轉，然後將數據寫入數據I/O端口。
+写入串行端口意味着，只要传输FIFO队列不为空，就会旋转，然后将数据写入数据I/O端口。
 
 ### 配置Bochs (Configuring Bochs)
 To save the output from the first serial serial port the Bochs configuration file `bochsrc.txt` must be updated. The `com1` configuration instructs Bochs how to handle first serial port:
 
-要保存第一個串行端口的輸出，必須更新Bochs配置文件“bochsrc.txt”。“com1”配置指示Bochs如何首先處理串行端口：
+要保存第一个串行端口的输出，必须更新Bochs配置文件“bochsrc.txt”。“com1”配置指示Bochs如何首先处理串行端口：
 
 ~~~
     com1: enabled=1, mode=file, dev=com1.out
@@ -467,20 +467,20 @@ To save the output from the first serial serial port the Bochs configuration fil
 
 The output from serial port one will now be stored in the file `com1.out`.
 
-串行端口1的輸出現在將存儲在文件`com1.out`中。
+串行端口1的输出现在将存储在文件`com1.out`中。
 
-### 驅動程序 (The Driver)
+### 驱动程序 (The Driver)
 We recommend that you implement a `write` function for the serial port similar to the `write` function in the driver for the framebuffer. To avoid name clashes with the `write` function for the framebuffer it is a good idea to name the functions `fb_write` and `serial_write` to distinguish them.
 
 We further recommend that you try to write a `printf`-like function, see section 7.3 in [@knr]. The `printf` function could take an additional argument to decide to which device to write the output (framebuffer or serial).
 
 A final recommendation is that you create some way of distinguishing the severeness of the log messages, for example by prepending the messages with `DEBUG`, `INFO` or `ERROR`.
 
-我們建議您為串行端口實現“write”函數，類似於幀緩衝區驅動程序中的“write”函數。為了避免名稱與幀緩衝區的“write”函數衝突，最好將函數命名為“fb_write”和“Serial_write”以區分它們。
+我们建议您为串行端口实现“write”函数，类似于帧缓冲区驱动程序中的“write”函数。为了避免名称与帧缓冲区的“write”函数冲突，最好将函数命名为“fb_write”和“Serial_write”以区分它们。
 
-我們還建議您嘗試編寫類似於“printf”的函數，請參見[@knr]中的7.3節。“printf”函數可以使用一個額外的參數來決定將輸出寫入哪個設備(幀緩衝區或串行)。
+我们还建议您尝试编写类似于“printf”的函数，请参见[@knr]中的7.3节。“printf”函数可以使用一个额外的参数来决定将输出写入哪个设备(帧缓冲区或串行)。
 
-最後一項建議是創建某種方式來區分日志消息的嚴重性，例如，將消息放在“DEBUG”、“INFO”或“ERROR”的前面。
+最后一项建议是创建某种方式来区分日志消息的严重性，例如，将消息放在“DEBUG”、“INFO”或“ERROR”的前面。
 
 ## Further Reading
 - The book "Serial programming" (available on WikiBooks) has a great section on programming the serial port,
