@@ -1,5 +1,7 @@
 ## 作业系统设计小书
 
+翻譯自 [The little book about OS development](https://littleosbook.github.io/), Erik Helin, Adam Renberg
+
 1. [简介](01-introduction)
 2. [第一步](02-firststep)
 3. [使用C语言](03-c)
@@ -14,7 +16,3 @@
 12. [档案系统](12-fileSystem)
 13. [系统呼叫](13-syscall)
 14. [多工](14-scheduling)
-
-* 英文版： [The little book about OS development](https://littleosbook.github.io/), Erik Helin, Adam Renberg
-
-本书为上述书籍的中文翻译！
