@@ -2,6 +2,8 @@
 
 翻译自 [The little book about OS development](https://littleosbook.github.io/), Erik Helin, Adam Renberg
 
+作業系統 [aenix](https://github.com/littleosbook/aenix) 原始碼位於 https://github.com/littleosbook/aenix
+
 1. [简介](01-introduction)
 2. [第一步](02-firststep)
 3. [使用C语言](03-c)
