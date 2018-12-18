@@ -1,6 +1,6 @@
 ## 作业系统设计小书
 
-翻譯自 [The little book about OS development](https://littleosbook.github.io/), Erik Helin, Adam Renberg
+翻译自 [The little book about OS development](https://littleosbook.github.io/), Erik Helin, Adam Renberg
 
 1. [简介](01-introduction)
 2. [第一步](02-firststep)
