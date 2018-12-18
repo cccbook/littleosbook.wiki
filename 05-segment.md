@@ -5,7 +5,7 @@ _Segmentation_ in x86 means accessing the memory through segments. Segments are 
 
 _SECTION_在x86中意味着通过数据段访问内存。段是地址空间的一部分，可能是重叠的，由基址和限制指定。要在分段内存中寻址一个字节，可以使用48位逻辑地址：16位(指定数据段)和32位(指定所需数据段内的偏移量)。偏移量将添加到数据段的基址，并根据数据段的限制检查生成的线性地址-请参见下图。如果一切正常(包括现在忽略的访问权限检查)，那么结果是一个线性地址。禁用分页后，线性地址空间将以1：1的比例映射到_Physical Address_space，并且可以访问物理内存。(有关如何启用分页，请参阅一章[“分页”](#分页)。)
 
-![Translation of logical addresses to linear addresses.](images/intel_3_5_logical_to_linear.png)
+![Translation of logical addresses to linear addresses.](https://cccbook.github.io/littleosbook/images/intel_3_5_logical_to_linear.png)
 
 To enable segmentation you need to set up a table that describes each segment - a _segment descriptor table_. In x86, there are two types of descriptor tables: the _Global Descriptor Table_ (GDT) and _Local Descriptor Tables_ (LDT). An LDT is set up and managed by user-space processes, and all processes have their own LDT.  LDTs can be used if a more complex segmentation model is desired - we won't use it. The GDT is shared by everyone - it's global.
 
