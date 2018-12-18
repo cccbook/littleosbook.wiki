@@ -14,3 +14,8 @@
 12. [档案系统](12-fileSystem)
 13. [系统呼叫](13-syscall)
 14. [多工](14-scheduling)
+
+## 原始碼
+
+* [AENIX](https://github.com/littleosbook/aenix)
+
