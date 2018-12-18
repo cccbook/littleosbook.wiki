@@ -18,4 +18,5 @@
 ## 原始碼
 
 * [AENIX](https://github.com/littleosbook/aenix)
+* [編譯執行](run)
 
