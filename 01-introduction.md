@@ -7,11 +7,11 @@ This book is not about the theory behind operating systems, or how any specific 
 
 The starting chapters are quite detailed and explicit, to quickly get you into coding. Later chapters give more of an outline of what is needed, as more and more of the implementation and design becomes up to the reader, who should now be more familiar with the world of kernel development. At the end of some chapters there are links for further reading, which might be interesting and give a deeper understanding of the topics covered.
 
-本文是編寫您自己的x86操作系統的實用指南。它的設計目的是在技術細節方面提供足夠的幫助，同時不會用示例和代碼摘錄顯示太多內容。我們試圖收集大量(通常是優秀的)可用的材料和教程的一部分，在網絡上和其他方面，並添加我們自己的見解，以瞭解我們所遇到和掙扎的問題。
+本文是编写您自己的x86操作系统的实用指南。它的设计目的是在技术细节方面提供足够的帮助，同时不会用示例和代码摘录显示太多内容。我们试图收集大量(通常是优秀的)可用的材料和教程的一部分，在网络上和其他方面，并添加我们自己的见解，以瞭解我们所遇到和挣扎的问题。
 
-這本書不是關於操作系統背後的理論，也不是關於任何特定的操作系統(OS)是如何工作的。對於操作系統理論，我們推薦AndrewTanenbaum[@ostanenbaum]著的“現代操作系統”一書。有關當前操作系統的列表和詳細信息可在Internet上獲得。
+这本书不是关于操作系统背后的理论，也不是关于任何特定的操作系统(OS)是如何工作的。对于操作系统理论，我们推荐AndrewTanenbaum[@ostanenbaum]着的“现代操作系统”一书。有关当前操作系统的列表和详细信息可在Internet上获得。
 
-開始的章節是非常詳細和明確的，以使您快速進入編碼。隨著越來越多的實現和設計變得由讀者決定，後面的章節將更多地概述所需的內容，讀者現在應該更熟悉內核開發的世界了。在一些章節的結尾處有供進一步閲讀的連結，這些連結可能會很有趣，並使人們對所涉及的主題有了更深入的瞭解。
+开始的章节是非常详细和明确的，以使您快速进入编码。随着越来越多的实现和设计变得由读者决定，后面的章节将更多地概述所需的内容，读者现在应该更熟悉内核开发的世界了。在一些章节的结尾处有供进一步閲读的连结，这些连结可能会很有趣，并使人们对所涉及的主题有了更深入的瞭解。
 
 In [chapter 2](#first-steps) and [3](#getting-to-c) we set up our development environment and boot up our OS kernel in a virtual machine, eventually starting to write code in C. We continue in [chapter 4](#output) with writing to the screen and the serial port, and then we dive into segmentation in [chapter 5](#segmentation) and interrupts and input in [chapter 6](#interrupts-and-input).
 
@@ -19,11 +19,11 @@ After this we have a quite functional but bare-bones OS kernel. In [chapter 7](#
 
 In the last three chapters we discuss the more advanced topics of file systems ([chapter 12](#file-systems)), system calls ([chapter 13](#system-calls)), and multitasking ([chapter 14](#multitasking)).
 
-在[第2章](#第一步)和[3](#Get-to-c)中，我們設置了我們的開發環境，並在虛擬機中啟動我們的OS內核，最終開始用C編寫代碼。我們繼續在[第4章](#輸出)中向屏幕和串口寫入，然後我們在[第5章]中深入研究分段(#分段)，在[第6章]中進行中斷和輸入(#中斷和輸入)。
+在[第2章](#第一步)和[3](#Get-to-c)中，我们设置了我们的开发环境，并在虚拟机中启动我们的OS内核，最终开始用C编写代码。我们继续在[第4章](#输出)中向屏幕和串口写入，然后我们在[第5章]中深入研究分段(#分段)，在[第6章]中进行中断和输入(#中断和输入)。
 
-在此之後，我們有了一個非常實用但很簡單的OS內核。在[第7章](#the-Road-to-user-mode)中，我們通過分頁使用虛擬內存啟動了用戶模式應用程序([第。8](#a-Short-Introduction-to-Virtual-Memory)和[9](#分頁)，內存。最後運行[第11章]中的用戶應用程序(#user-mode)。
+在此之后，我们有了一个非常实用但很简单的OS内核。在[第7章](#the-Road-to-user-mode)中，我们通过分页使用虚拟内存启动了用户模式应用程序([第。8](#a-Short-Introduction-to-Virtual-Memory)和[9](#分页)，内存。最后运行[第11章]中的用户应用程序(#user-mode)。
 
-在最後三章中，我們討論了更高級的主題：文件系統([第12章](#file-systems)、系統調用([第13章](#system-調用)和多任務處理([第14章](#多任務處理)。
+在最后三章中，我们讨论了更高级的主题：文件系统([第12章](#file-systems)、系统调用([第13章](#system-调用)和多任务处理([第14章](#多任务处理)。
 
 ## About the Book
 
@@ -37,23 +37,23 @@ By developing in this incremental and iterative way, it was often easier to find
 
 During the six weeks of development, almost every single line of code was written by the authors together (this way of working is also called _pair-programming_). It is our belief that we managed to avoid a lot of bugs due to this style of development, but this is hard to prove scientifically.
 
-操作系統內核和這本書是斯德哥爾摩皇家技術學院(RoyalInstituteofTechnology[@KTH])的一門高級個人課程的一部分。作者以前修過操作系統理論的課程，但在操作系統內核開發方面只有少量的實踐經驗。為了獲得更多的洞察力和對以往OS課程理論在實踐中的更深層次的理解，作者決定創建一門新的課程，重點放在小型OS的開發上。這門課的另一個目標是寫一篇關於如何從零開始開發一個小型操作系統的完整教程，這本短書就是這本教程的結果。
+操作系统内核和这本书是斯德哥尔摩皇家技术学院(RoyalInstituteofTechnology[@KTH])的一门高级个人课程的一部分。作者以前修过操作系统理论的课程，但在操作系统内核开发方面只有少量的实践经验。为了获得更多的洞察力和对以往OS课程理论在实践中的更深层次的理解，作者决定创建一门新的课程，重点放在小型OS的开发上。这门课的另一个目标是写一篇关于如何从零开始开发一个小型操作系统的完整教程，这本短书就是这本教程的结果。
 
-x86體系結構是最常見的硬件體系結構之一，而且很長一段時間以來都是如此。使用x86體系結構作為操作系統的目標並不困難，因為它具有龐大的社區、廣泛的參考資料和成熟的仿真器。與我們必須使用的硬件的細節相關的文檔和信息並不總是很容易找到或理解的，儘管(或者可能是由於)體系結構的時代。
+x86体系结构是最常见的硬件体系结构之一，而且很长一段时间以来都是如此。使用x86体系结构作为操作系统的目标并不困难，因为它具有庞大的社区、广泛的参考资料和成熟的彷真器。与我们必须使用的硬件的细节相关的文档和信息并不总是很容易找到或理解的，儘管(或者可能是由于)体系结构的时代。
 
-該操作系統是在大約六個星期的全職工作中開發出來的。這個實現是在許多小步驟中完成的，在每一個步驟之後，操作系統都是手動測試的。
+该操作系统是在大约六个星期的全职工作中开发出来的。这个实现是在许多小步骤中完成的，在每一个步骤之后，操作系统都是手动测试的。
 
-通過以這種增量和疊代的方式進行開發，通常更容易找到引入的任何bug，因為自代碼的上一次已知良好狀態以來，代碼中只有一小部分發生了更改。我們鼓勵讀者以類似的方式工作。
+通过以这种增量和叠代的方式进行开发，通常更容易找到引入的任何bug，因为自代码的上一次已知良好状态以来，代码中只有一小部分发生了更改。我们鼓励读者以类似的方式工作。
 
-在六週的開發過程中，幾乎每一行代碼都是由作者共同編寫的(這種工作方式也稱為_Pair-Programming_)。我們相信，由於這種開發方式，我們成功地避免了很多bug，但這很難科學地證明。
+在六週的开发过程中，几乎每一行代码都是由作者共同编写的(这种工作方式也称为_Pair-Programming_)。我们相信，由于这种开发方式，我们成功地避免了很多bug，但这很难科学地证明。
 
 ## The Reader
 
 The reader of this book should be comfortable with UNIX/Linux, systems programming, the C language and computer systems in general (such as hexadecimal notation [@wiki:hex]). This book could be a way to get started learning those things, but it will be more difficult, and developing an
 operating system is already challenging on its own. Search engines and other tutorials are often helpful if you get stuck.
 
-本書的讀者應該熟悉UNIX/Linux、系統編程、C語言和一般的計算機系統(例如十六進制記法[@wiki：hex])。這本書可能是一種開始學習這些東西的方法，但是它將更加困難，並且開發一個。
-操作系統本身已經具有挑戰性。搜索引擎和其他教程通常是有用的，如果你陷入困境。
+本书的读者应该熟悉UNIX/Linux、系统编程、C语言和一般的计算机系统(例如十六进制记法[@wiki：hex])。这本书可能是一种开始学习这些东西的方法，但是它将更加困难，并且开发一个。
+操作系统本身已经具有挑战性。搜索引擎和其他教程通常是有用的，如果你陷入困境。
 
 ## Credits, Thanks and Acknowledgements
 
@@ -61,14 +61,14 @@ We'd like to thank the OSDev community [@osdev] for their great wiki and helpful
 
 Most of the CSS formatting of the book is based on the work by Scott Chacon for the book Pro Git, <http://progit.org/>.
 
-我們要感謝OSDev社區[@osdev]提供了出色的wiki和有幫助的成員，並感謝JamesMalloy提供了出色的內核開發教程[@Malloy]。我們還要感謝我們的主管Torbjörn Granlund提出的富有洞察力的問題和有趣的討論。
+我们要感谢OSDev社区[@osdev]提供了出色的wiki和有帮助的成员，并感谢JamesMalloy提供了出色的内核开发教程[@Malloy]。我们还要感谢我们的主管Torbjörn Granlund提出的富有洞察力的问题和有趣的讨论。
 
-這本書的大部分css格式都是基於ScottChaconfortheBookProGit，<；http://progit.org/>；.所做的工作。
+这本书的大部分css格式都是基于ScottChaconfortheBookProGit，<；http://progit.org/>；.所做的工作。
 
 ## Contributors
 We are very grateful for the patches that people send us. The following users have all contributed to this book:
 
-我們非常感謝人們寄給我們的補丁。以下用戶都為本書做出了貢獻：
+我们非常感谢人们寄给我们的补丁。以下用户都为本书做出了贡献：
 
 - [alexschneider](https://github.com/alexschneider)
 - [Avidanborisov](https://github.com/Avidanborisov)
@@ -81,20 +81,20 @@ We are very grateful for the patches that people send us. The following users ha
 
 This book is hosted on Github - if you have any suggestions, comments or corrections, just fork the book, write your changes, and send us a pull request. We'll happily incorporate anything that makes this book better.
 
-這本書是託管在 Github -如果你有任何建議，評論或更正，只需叉子書，寫下你的更改，並發送給我們一個拉請求。我們很樂意加入任何能讓這本書變得更好的東西。
+这本书是託管在 Github -如果你有任何建议，评论或更正，只需叉子书，写下你的更改，并发送给我们一个拉请求。我们很乐意加入任何能让这本书变得更好的东西。
 
-## 問題和從哪裡獲得幫助 (Issues and where to get help)
+## 问题和从哪裡获得帮助 (Issues and where to get help)
 
 If you run into problems while reading the book, please check the issues on Github for help: 
 
-如果您在閲讀這本書時遇到問題，請查看Githb上的問題以獲得幫助：
+如果您在閲读这本书时遇到问题，请查看Githb上的问题以获得帮助：
 
 <https://github.com/littleosbook/littleosbook/issues>.
 
 
 
-## 許可證 (License)
+## 许可证 (License)
 
 All content is under the Creative Commons Attribution Non Commercial Share Alike 3.0 license, <http://creativecommons.org/licenses/by-nc-sa/3.0/us/>. The code samples are in the public domain - use them however you want. References to this book are always received with warmth.
 
-所有內容都在CreativeCommonsAttribution非商業共享3.0許可證下，<http://creativecommons.org/licenses/by-nc-sa/3.0/us/> ；。代碼示例位於公共領域-您可以隨意使用它們。對這本書的引用總是受到熱烈的歡迎。
+所有内容都在CreativeCommonsAttribution非商业共享3.0许可证下，<http://creativecommons.org/licenses/by-nc-sa/3.0/us/> ；。代码示例位于公共领域-您可以随意使用它们。对这本书的引用总是受到热烈的欢迎。
