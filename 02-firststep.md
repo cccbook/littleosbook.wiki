@@ -84,7 +84,7 @@ Booting an operating system consists of transferring control along a chain of sm
 
 启动操作系统包括沿着一个小程序链转移控制权，每个小程序都比前一个“强大”，其中操作系统是最后一个“程序”。有关启动过程的示例，请参见下图：
 
-![An example of the boot process. Each box is a program.](images/boot_chain.png)
+![An example of the boot process. Each box is a program.](https://cccbook.github.io/littleosbook/images/boot_chain.png)
 
 ### BIOS
 
